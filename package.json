@@ -25,6 +25,7 @@
     "rimraf": "rimraf",
     "clean": "rimraf dist",
     "dev": "tsup --watch",
+    "test:e2e": "npm run build && node tests/e2e/setup.js && node --test \"tests/e2e/*.test.js\"",
     "codegen": "openapi-generator-cli generate --generator-key v1",
     "openapi-generator-cli": "openapi-generator-cli",
     "generate:docs": "node ./tools/generateDocs.js",
