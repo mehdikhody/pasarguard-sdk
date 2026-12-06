@@ -16,25 +16,14 @@
 
 ---
 
-> 🚧 **We're working on PasarGuard SDK 2.0.0 — the biggest update yet!**
->
-> This release brings fundamental improvements:
->
-> - 🛡️ Strict validation with Zod schemas
-> - 🔌 Plugin system for HTTP & WebSocket requests
-> - ⚠️ Unified error system with dedicated classes
-> - 📝 Configurable logger
-> - 💻 CLI tool (planned)
->
-> 👉 Share your feedback! What features would you like to see? 👉 [Join the discussion on GitHub](https://github.com/mehdikhody/pasarguard-sdk/discussions/30)
+> **2.0.0** targets the PasarGuard panel 5.6.0 API. It has breaking changes: see the [CHANGELOG](./CHANGELOG.md) and the [Node Logs guide](./docs/LOGS.md#migrating-from-1x).
 
 ---
 
 **PasarGuardSDK** is a fully typed TypeScript client for interacting with the [PasarGuard](https://github.com/PasarGuard/panel) API.  
 It provides a clean, consistent, and developer-friendly interface — with built-in authentication, retries, and live node log streaming.
 
-Unlike some SDK generators, **PasarGuardSDK does not dynamically generate or rebuild code from OpenAPI**.  
-Instead, all methods and types are **implemented directly as strongly-typed TypeScript definitions**, originally based on PasarGuard’s OpenAPI schema — but maintained and refined manually for better developer experience.
+The API methods and types are **generated from PasarGuard’s OpenAPI schema**, so they follow the panel’s endpoints exactly. Authentication, retries and log streaming are hand-written on top.
 
 The SDK works seamlessly in **both Node.js and browser environments**.
 
@@ -66,7 +55,7 @@ The SDK works seamlessly in **both Node.js and browser environments**.
 - 🔄 **Auto Token Refresh** — Automatic session renewal on expiration.
 - 🔁 **Retry Logic** — Resilient against temporary network errors.
 - 📡 **Live Node Logs** — Stream node logs over Server-Sent Events.
-- 📘 **OpenAPI-based Implementation** — Methods and types are derived from PasarGuard’s OpenAPI specification, but implemented as native TS code for stability and flexibility.
+- 📘 **Generated from OpenAPI** — Methods and types come straight from PasarGuard’s OpenAPI specification.
 
 ---
 
