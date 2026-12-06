@@ -1,6 +1,6 @@
 {
   "name": "pasarguard-sdk",
-  "version": "1.5.0",
+  "version": "2.0.0",
   "license": "MIT",
   "description": "Fully typed client SDK for the PasarGuard API, supporting both browser and Node.js environments.",
   "private": false,
