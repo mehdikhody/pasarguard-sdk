@@ -5,11 +5,14 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**amount** | **number** |  | [default to undefined]
+**dry_run** | **boolean** |  | [optional] [default to false]
 **group_ids** | **Set&lt;number&gt;** |  | [optional] [default to undefined]
 **admins** | **Set&lt;number&gt;** |  | [optional] [default to undefined]
 **users** | **Set&lt;number&gt;** |  | [optional] [default to undefined]
 **status** | [**Set&lt;UserStatus&gt;**](UserStatus.md) |  | [optional] [default to undefined]
+**expire_after** | **string** |  | [optional] [default to undefined]
+**expire_before** | **string** |  | [optional] [default to undefined]
+**amount** | **number** |  | [default to undefined]
 
 ## Example
 
@@ -17,11 +20,14 @@ Name | Type | Description | Notes
 import { BulkUser } from './api';
 
 const instance: BulkUser = {
-    amount,
+    dry_run,
     group_ids,
     admins,
     users,
     status,
+    expire_after,
+    expire_before,
+    amount,
 };
 ```
 

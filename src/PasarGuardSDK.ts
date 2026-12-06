@@ -4,15 +4,22 @@ import { AuthService } from './AuthService'
 import { createAxiosClient } from './createAxiosClient'
 import {
   AdminApi,
+  AdminRolesApi,
+  APIKeysApi,
+  ClientTemplateApi,
   Configuration,
   CoreApi,
   DefaultApi,
   GroupsApi,
   HostApi,
   NodeApi,
+  PasskeysApi,
+  SettingsApi,
+  SetupApi,
   SubscriptionApi,
   SystemApi,
   UserApi,
+  UserHWIDApi,
   UserTemplateApi,
 } from './generated-sources'
 import { setupInterceptors } from './interceptors'
@@ -95,6 +102,13 @@ export class PasarGuardSDK {
 
   group: GroupsApi
   host: HostApi
+  adminRoles: AdminRolesApi
+  apiKeys: APIKeysApi
+  clientTemplate: ClientTemplateApi
+  passkeys: PasskeysApi
+  settings: SettingsApi
+  setup: SetupApi
+  userHwid: UserHWIDApi
 
   /**
    * Instantiates the PasarGuardSDK client for interacting with the PasarGuard API.
@@ -153,6 +167,13 @@ export class PasarGuardSDK {
     this.userTemplate = new UserTemplateApi(this.configuration, config.baseUrl, this.client)
     this.group = new GroupsApi(this.configuration, config.baseUrl, this.client)
     this.host = new HostApi(this.configuration, config.baseUrl, this.client)
+    this.adminRoles = new AdminRolesApi(this.configuration, config.baseUrl, this.client)
+    this.apiKeys = new APIKeysApi(this.configuration, config.baseUrl, this.client)
+    this.clientTemplate = new ClientTemplateApi(this.configuration, config.baseUrl, this.client)
+    this.passkeys = new PasskeysApi(this.configuration, config.baseUrl, this.client)
+    this.settings = new SettingsApi(this.configuration, config.baseUrl, this.client)
+    this.setup = new SetupApi(this.configuration, config.baseUrl, this.client)
+    this.userHwid = new UserHWIDApi(this.configuration, config.baseUrl, this.client)
     this.logs = new LogsApi(config.baseUrl, this.authService)
 
     setupInterceptors(this.client, this.authService, config)

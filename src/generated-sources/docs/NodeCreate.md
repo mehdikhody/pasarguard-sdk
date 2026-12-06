@@ -9,7 +9,7 @@ Name | Type | Description | Notes
 **address** | **string** |  | [default to undefined]
 **port** | **number** |  | [optional] [default to 62050]
 **api_port** | **number** |  | [optional] [default to 62051]
-**usage_coefficient** | **number** |  | [optional] [default to 1.0]
+**usage_coefficient** | **number** |  | [optional] [default to 1]
 **connection_type** | [**NodeConnectionType**](NodeConnectionType.md) |  | [default to undefined]
 **server_ca** | **string** |  | [default to undefined]
 **keep_alive** | **number** |  | [default to undefined]
@@ -20,6 +20,7 @@ Name | Type | Description | Notes
 **reset_time** | **number** |  | [optional] [default to -1]
 **default_timeout** | **number** |  | [optional] [default to 10]
 **internal_timeout** | **number** |  | [optional] [default to 15]
+**proxy_url** | **string** |  | [optional] [default to undefined]
 
 ## Example
 
@@ -42,6 +43,7 @@ const instance: NodeCreate = {
     reset_time,
     default_timeout,
     internal_timeout,
+    proxy_url,
 };
 ```
 
