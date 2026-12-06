@@ -31,7 +31,7 @@
 ---
 
 **PasarGuardSDK** is a fully typed TypeScript client for interacting with the [PasarGuard](https://github.com/PasarGuard/panel) API.  
-It provides a clean, consistent, and developer-friendly interface — with built-in authentication, retries, and WebSocket support.
+It provides a clean, consistent, and developer-friendly interface — with built-in authentication, retries, and live node log streaming.
 
 Unlike some SDK generators, **PasarGuardSDK does not dynamically generate or rebuild code from OpenAPI**.  
 Instead, all methods and types are **implemented directly as strongly-typed TypeScript definitions**, originally based on PasarGuard’s OpenAPI schema — but maintained and refined manually for better developer experience.
@@ -51,7 +51,7 @@ The SDK works seamlessly in **both Node.js and browser environments**.
 - [🔐 Authorization Control](#-authorization-control)
 - [🔍 How It Works](#-how-it-works)
 - [📚 API Documentation](#-api-documentation)
-- [📡 WebSocket Support](#-websocket-support)
+- [📡 Node Logs](#-node-logs)
 - [🤝 Contributing](#-contributing)
 - [📜 License](#-license)
 - [⭐ Support the Project](#-support-the-project)
@@ -65,7 +65,7 @@ The SDK works seamlessly in **both Node.js and browser environments**.
 - 🔐 **Manual or Automatic Authorization** — Choose explicit or automatic login with full error handling.
 - 🔄 **Auto Token Refresh** — Automatic session renewal on expiration.
 - 🔁 **Retry Logic** — Resilient against temporary network errors.
-- 📡 **Real-time WebSocket Logging** — Stream logs from core or nodes.
+- 📡 **Live Node Logs** — Stream node logs over Server-Sent Events.
 - 📘 **OpenAPI-based Implementation** — Methods and types are derived from PasarGuard’s OpenAPI specification, but implemented as native TS code for stability and flexibility.
 
 ---
@@ -128,7 +128,7 @@ try {
 }
 
 // Fetch user details
-sdk.user.getUserById('user-id').then(user => {
+sdk.user.getUserById(1).then(user => {
   console.log(user)
 })
 
@@ -160,7 +160,7 @@ const sdk = new PasarGuardSDK({
 })
 
 // Fetch user details
-sdk.user.getUserById('user-id').then(user => {
+sdk.user.getUserById(1).then(user => {
   console.log(user)
 })
 
@@ -207,12 +207,11 @@ Full API reference and usage examples are available here:
 
 ---
 
-## 📡 WebSocket Support
+## 📡 Node Logs
 
-PasarGuardSDK supports WebSocket for **real-time log streaming**.  
-You can receive logs from both the **core server** and individual **nodes**.
+PasarGuardSDK streams **live node logs** over Server-Sent Events.
 
-For more details, check the [WebSocket Guide](./docs/WEBSOCKET.md).
+For more details, check the [Node Logs Guide](./docs/LOGS.md).
 
 ---
 
