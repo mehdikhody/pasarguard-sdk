@@ -134,8 +134,13 @@ export const {{classname}}AxiosParamCreator = function (configuration?: Configur
                 {{^isPrimitiveType}}
                 {{^isEnumRef}}
                 {{^isEnum}}
-                for (const [key, value] of Object.entries({{paramName}})) {
-                    localVarQueryParameter[key] = value;
+                // anyOf enum | array | null params come through as non-primitive; only spread real objects
+                if ({{paramName}} !== null && typeof {{paramName}} === 'object' && !Array.isArray({{paramName}})) {
+                    for (const [key, value] of Object.entries({{paramName}} as object)) {
+                        localVarQueryParameter[key] = value;
+                    }
+                } else {
+                    localVarQueryParameter['{{baseName}}'] = {{paramName}};
                 }
                 {{/isEnum}}
                 {{/isEnumRef}}
