@@ -60,6 +60,11 @@ Optional longer description
    ```sh
    npm run build
    ```
+4. Run the end-to-end tests (needs Docker):
+   ```sh
+   npm run test:e2e
+   ```
+   This builds the SDK, starts a throwaway PasarGuard panel from `tests/e2e/docker-compose.yml` on `http://127.0.0.1:8011`, creates its owner admin on first run, and runs `tests/e2e/*.test.js` against `dist/`. The panel has no nodes, so live log streaming is not covered. Override the panel with `E2E_PANEL_URL`, `E2E_PANEL_USERNAME` and `E2E_PANEL_PASSWORD`. Stop it with `docker compose -f tests/e2e/docker-compose.yml down -v`.
 
 ## ✅ Code Review & Merging
 

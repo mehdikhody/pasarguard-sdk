@@ -4,28 +4,381 @@ All URIs are relative to *http://localhost*
 
 |Method | HTTP request | Description|
 |------------- | ------------- | -------------|
+|[**bulkDeleteNodes**](#bulkdeletenodes) | **POST** /api/nodes/bulk/delete | Bulk Delete Nodes|
+|[**bulkDisableNodes**](#bulkdisablenodes) | **POST** /api/nodes/bulk/disable | Bulk Disable Nodes|
+|[**bulkEnableNodes**](#bulkenablenodes) | **POST** /api/nodes/bulk/enable | Bulk Enable Nodes|
+|[**bulkReconnectNodes**](#bulkreconnectnodes) | **POST** /api/nodes/bulk/reconnect | Bulk Reconnect Nodes|
+|[**bulkResetNodesUsage**](#bulkresetnodesusage) | **POST** /api/nodes/bulk/reset | Bulk Reset Nodes Usage|
+|[**bulkUpdateNodes**](#bulkupdatenodes) | **POST** /api/nodes/bulk/update | Bulk Update Nodes|
 |[**clearUsageData**](#clearusagedata) | **DELETE** /api/nodes/clear_usage_data/{table} | Clear usage data from a specified table|
 |[**createNode**](#createnode) | **POST** /api/node | Create Node|
 |[**getNode**](#getnode) | **GET** /api/node/{node_id} | Get Node|
 |[**getNodeSettings**](#getnodesettings) | **GET** /api/node/settings | Get Node Settings|
 |[**getNodeStatsPeriodic**](#getnodestatsperiodic) | **GET** /api/node/{node_id}/stats | Get Node Stats Periodic|
 |[**getNodes**](#getnodes) | **GET** /api/nodes | Get Nodes|
+|[**getNodesSimple**](#getnodessimple) | **GET** /api/nodes/simple | Get lightweight node list|
+|[**getOutboundUsage**](#getoutboundusage) | **GET** /api/node/usage/outbounds | Get Outbound Usage|
 |[**getUsage**](#getusage) | **GET** /api/node/usage | Get Usage|
+|[**getUserCountMetric**](#getusercountmetric) | **GET** /api/node/user_counts/{metric} | Get User Count Metric|
 |[**modifyNode**](#modifynode) | **PUT** /api/node/{node_id} | Modify Node|
 |[**nodeLogs**](#nodelogs) | **GET** /api/node/{node_id}/logs | Node Logs|
+|[**nodeOutboundsLatency**](#nodeoutboundslatency) | **GET** /api/node/{node_id}/outbounds_latency | Node Outbounds Latency|
 |[**realtimeNodeStats**](#realtimenodestats) | **GET** /api/node/{node_id}/realtime_stats | Realtime Node Stats|
 |[**realtimeNodesStats**](#realtimenodesstats) | **GET** /api/nodes/realtime_stats | Realtime Nodes Stats|
 |[**reconnectAllNode**](#reconnectallnode) | **POST** /api/nodes/reconnect | Reconnect All Node|
 |[**reconnectNode**](#reconnectnode) | **POST** /api/node/{node_id}/reconnect | Reconnect Node|
 |[**removeNode**](#removenode) | **DELETE** /api/node/{node_id} | Remove Node|
+|[**reorderNodes**](#reordernodes) | **PUT** /api/nodes/order | Reorder Nodes|
 |[**resetNodeUsage**](#resetnodeusage) | **POST** /api/node/{node_id}/reset | Reset Node Usage|
 |[**syncNode**](#syncnode) | **PUT** /api/node/{node_id}/sync | Sync Node|
 |[**updateCore**](#updatecore) | **POST** /api/node/{node_id}/core_update | Update Core|
 |[**updateGeofiles**](#updategeofiles) | **POST** /api/node/{node_id}/geofiles | Update Geofiles|
 |[**updateNode**](#updatenode) | **POST** /api/node/{node_id}/update | Update Node|
-|[**userOnlineIpList**](#useronlineiplist) | **GET** /api/node/{node_id}/online_stats/{username}/ip | User Online Ip List|
-|[**userOnlineIpListAllNodes**](#useronlineiplistallnodes) | **GET** /api/node/online_stats/{username}/ip | User Online Ip List All Nodes|
-|[**userOnlineStats**](#useronlinestats) | **GET** /api/node/{node_id}/online_stats/{username} | User Online Stats|
+|[**userOnlineIpList**](#useronlineiplist) | **GET** /api/node/{node_id}/online_stats/{user_id}/ip | User Online Ip List|
+|[**userOnlineIpListAllNodes**](#useronlineiplistallnodes) | **GET** /api/node/online_stats/{user_id}/ip | User Online Ip List All Nodes|
+|[**userOnlineStats**](#useronlinestats) | **GET** /api/node/{node_id}/online_stats/{user_id} | User Online Stats|
+
+# **bulkDeleteNodes**
+> RemoveNodesResponse bulkDeleteNodes(bulkNodeSelection)
+
+Delete selected nodes by ID.
+
+### Example
+
+```typescript
+import {
+    NodeApi,
+    Configuration,
+    BulkNodeSelection
+} from './api';
+
+const configuration = new Configuration();
+const apiInstance = new NodeApi(configuration);
+
+let bulkNodeSelection: BulkNodeSelection; //
+
+const { status, data } = await apiInstance.bulkDeleteNodes(
+    bulkNodeSelection
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **bulkNodeSelection** | **BulkNodeSelection**|  | |
+
+
+### Return type
+
+**RemoveNodesResponse**
+
+### Authorization
+
+[OAuth2PasswordBearer](../README.md#OAuth2PasswordBearer)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** | Successful Response |  -  |
+|**400** | BadRequest Error |  -  |
+|**401** | Unauthorized Error |  * WWW-Authenticate - Authentication type <br>  |
+|**403** | Forbidden Error |  -  |
+|**404** | NotFound Error |  -  |
+|**422** | Validation Error |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **bulkDisableNodes**
+> BulkNodesActionResponse bulkDisableNodes(bulkNodeSelection)
+
+Disable selected nodes by ID.
+
+### Example
+
+```typescript
+import {
+    NodeApi,
+    Configuration,
+    BulkNodeSelection
+} from './api';
+
+const configuration = new Configuration();
+const apiInstance = new NodeApi(configuration);
+
+let bulkNodeSelection: BulkNodeSelection; //
+
+const { status, data } = await apiInstance.bulkDisableNodes(
+    bulkNodeSelection
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **bulkNodeSelection** | **BulkNodeSelection**|  | |
+
+
+### Return type
+
+**BulkNodesActionResponse**
+
+### Authorization
+
+[OAuth2PasswordBearer](../README.md#OAuth2PasswordBearer)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** | Successful Response |  -  |
+|**400** | BadRequest Error |  -  |
+|**401** | Unauthorized Error |  * WWW-Authenticate - Authentication type <br>  |
+|**403** | Forbidden Error |  -  |
+|**404** | NotFound Error |  -  |
+|**422** | Validation Error |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **bulkEnableNodes**
+> BulkNodesActionResponse bulkEnableNodes(bulkNodeSelection)
+
+Enable selected nodes by ID.
+
+### Example
+
+```typescript
+import {
+    NodeApi,
+    Configuration,
+    BulkNodeSelection
+} from './api';
+
+const configuration = new Configuration();
+const apiInstance = new NodeApi(configuration);
+
+let bulkNodeSelection: BulkNodeSelection; //
+
+const { status, data } = await apiInstance.bulkEnableNodes(
+    bulkNodeSelection
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **bulkNodeSelection** | **BulkNodeSelection**|  | |
+
+
+### Return type
+
+**BulkNodesActionResponse**
+
+### Authorization
+
+[OAuth2PasswordBearer](../README.md#OAuth2PasswordBearer)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** | Successful Response |  -  |
+|**400** | BadRequest Error |  -  |
+|**401** | Unauthorized Error |  * WWW-Authenticate - Authentication type <br>  |
+|**403** | Forbidden Error |  -  |
+|**404** | NotFound Error |  -  |
+|**422** | Validation Error |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **bulkReconnectNodes**
+> BulkNodesActionResponse bulkReconnectNodes(bulkNodeSelection)
+
+Reconnect selected nodes by ID.
+
+### Example
+
+```typescript
+import {
+    NodeApi,
+    Configuration,
+    BulkNodeSelection
+} from './api';
+
+const configuration = new Configuration();
+const apiInstance = new NodeApi(configuration);
+
+let bulkNodeSelection: BulkNodeSelection; //
+
+const { status, data } = await apiInstance.bulkReconnectNodes(
+    bulkNodeSelection
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **bulkNodeSelection** | **BulkNodeSelection**|  | |
+
+
+### Return type
+
+**BulkNodesActionResponse**
+
+### Authorization
+
+[OAuth2PasswordBearer](../README.md#OAuth2PasswordBearer)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** | Successful Response |  -  |
+|**400** | BadRequest Error |  -  |
+|**401** | Unauthorized Error |  * WWW-Authenticate - Authentication type <br>  |
+|**403** | Forbidden Error |  -  |
+|**404** | NotFound Error |  -  |
+|**422** | Validation Error |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **bulkResetNodesUsage**
+> BulkNodesActionResponse bulkResetNodesUsage(bulkNodeSelection)
+
+Reset usage for selected nodes by ID.
+
+### Example
+
+```typescript
+import {
+    NodeApi,
+    Configuration,
+    BulkNodeSelection
+} from './api';
+
+const configuration = new Configuration();
+const apiInstance = new NodeApi(configuration);
+
+let bulkNodeSelection: BulkNodeSelection; //
+
+const { status, data } = await apiInstance.bulkResetNodesUsage(
+    bulkNodeSelection
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **bulkNodeSelection** | **BulkNodeSelection**|  | |
+
+
+### Return type
+
+**BulkNodesActionResponse**
+
+### Authorization
+
+[OAuth2PasswordBearer](../README.md#OAuth2PasswordBearer)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** | Successful Response |  -  |
+|**400** | BadRequest Error |  -  |
+|**401** | Unauthorized Error |  * WWW-Authenticate - Authentication type <br>  |
+|**403** | Forbidden Error |  -  |
+|**404** | NotFound Error |  -  |
+|**422** | Validation Error |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **bulkUpdateNodes**
+> BulkNodesActionResponse bulkUpdateNodes(bulkNodeSelection)
+
+Update selected nodes by ID.
+
+### Example
+
+```typescript
+import {
+    NodeApi,
+    Configuration,
+    BulkNodeSelection
+} from './api';
+
+const configuration = new Configuration();
+const apiInstance = new NodeApi(configuration);
+
+let bulkNodeSelection: BulkNodeSelection; //
+
+const { status, data } = await apiInstance.bulkUpdateNodes(
+    bulkNodeSelection
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **bulkNodeSelection** | **BulkNodeSelection**|  | |
+
+
+### Return type
+
+**BulkNodesActionResponse**
+
+### Authorization
+
+[OAuth2PasswordBearer](../README.md#OAuth2PasswordBearer)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** | Successful Response |  -  |
+|**400** | BadRequest Error |  -  |
+|**401** | Unauthorized Error |  * WWW-Authenticate - Authentication type <br>  |
+|**403** | Forbidden Error |  -  |
+|**404** | NotFound Error |  -  |
+|**422** | Validation Error |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **clearUsageData**
 > any clearUsageData()
@@ -259,15 +612,15 @@ const configuration = new Configuration();
 const apiInstance = new NodeApi(configuration);
 
 let nodeId: number; // (default to undefined)
+let period: Period; // (optional) (default to undefined)
 let start: string; // (optional) (default to undefined)
 let end: string; // (optional) (default to undefined)
-let period: Period; // (optional) (default to undefined)
 
 const { status, data } = await apiInstance.getNodeStatsPeriodic(
     nodeId,
+    period,
     start,
-    end,
-    period
+    end
 );
 ```
 
@@ -276,9 +629,9 @@ const { status, data } = await apiInstance.getNodeStatsPeriodic(
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
 | **nodeId** | [**number**] |  | defaults to undefined|
+| **period** | **Period** |  | (optional) defaults to undefined|
 | **start** | [**string**] |  | (optional) defaults to undefined|
 | **end** | [**string**] |  | (optional) defaults to undefined|
-| **period** | **Period** |  | (optional) defaults to undefined|
 
 
 ### Return type
@@ -308,7 +661,80 @@ const { status, data } = await apiInstance.getNodeStatsPeriodic(
 # **getNodes**
 > NodesResponse getNodes()
 
-Retrieve a list of all nodes. Accessible only to sudo admins.
+Retrieve a list of all nodes. Accessible only to authorized admins.
+
+### Example
+
+```typescript
+import {
+    NodeApi,
+    Configuration,
+    Status
+} from './api';
+
+const configuration = new Configuration();
+const apiInstance = new NodeApi(configuration);
+
+let coreId: number; // (optional) (default to undefined)
+let offset: number; // (optional) (default to undefined)
+let limit: number; // (optional) (default to undefined)
+let ids: Array<number>; // (optional) (default to undefined)
+let status: Status; // (optional) (default to undefined)
+let enabled: boolean; // (optional) (default to false)
+let search: string; // (optional) (default to undefined)
+
+const { status, data } = await apiInstance.getNodes(
+    coreId,
+    offset,
+    limit,
+    ids,
+    status,
+    enabled,
+    search
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **coreId** | [**number**] |  | (optional) defaults to undefined|
+| **offset** | [**number**] |  | (optional) defaults to undefined|
+| **limit** | [**number**] |  | (optional) defaults to undefined|
+| **ids** | **Array&lt;number&gt;** |  | (optional) defaults to undefined|
+| **status** | **Status** |  | (optional) defaults to undefined|
+| **enabled** | [**boolean**] |  | (optional) defaults to false|
+| **search** | [**string**] |  | (optional) defaults to undefined|
+
+
+### Return type
+
+**NodesResponse**
+
+### Authorization
+
+[OAuth2PasswordBearer](../README.md#OAuth2PasswordBearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** | Successful Response |  -  |
+|**401** | Unauthorized Error |  * WWW-Authenticate - Authentication type <br>  |
+|**403** | Forbidden Error |  -  |
+|**422** | Validation Error |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **getNodesSimple**
+> NodesSimpleResponse getNodesSimple()
+
+Returns only id and name for nodes. Optimized for dropdowns and autocomplete.
 
 ### Example
 
@@ -321,22 +747,20 @@ import {
 const configuration = new Configuration();
 const apiInstance = new NodeApi(configuration);
 
-let coreId: number; // (optional) (default to undefined)
+let ids: Array<number>; // (optional) (default to undefined)
 let offset: number; // (optional) (default to undefined)
 let limit: number; // (optional) (default to undefined)
-let status: Array<NodeStatus>; // (optional) (default to undefined)
-let enabled: boolean; // (optional) (default to false)
-let ids: Array<number>; // (optional) (default to undefined)
 let search: string; // (optional) (default to undefined)
+let sort: string; // (optional) (default to undefined)
+let all: boolean; // (optional) (default to false)
 
-const { status, data } = await apiInstance.getNodes(
-    coreId,
+const { status, data } = await apiInstance.getNodesSimple(
+    ids,
     offset,
     limit,
-    status,
-    enabled,
-    ids,
-    search
+    search,
+    sort,
+    all
 );
 ```
 
@@ -344,18 +768,80 @@ const { status, data } = await apiInstance.getNodes(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **coreId** | [**number**] |  | (optional) defaults to undefined|
+| **ids** | **Array&lt;number&gt;** |  | (optional) defaults to undefined|
 | **offset** | [**number**] |  | (optional) defaults to undefined|
 | **limit** | [**number**] |  | (optional) defaults to undefined|
-| **status** | **Array&lt;NodeStatus&gt;** |  | (optional) defaults to undefined|
-| **enabled** | [**boolean**] |  | (optional) defaults to false|
-| **ids** | **Array&lt;number&gt;** |  | (optional) defaults to undefined|
 | **search** | [**string**] |  | (optional) defaults to undefined|
+| **sort** | [**string**] |  | (optional) defaults to undefined|
+| **all** | [**boolean**] |  | (optional) defaults to false|
 
 
 ### Return type
 
-**NodesResponse**
+**NodesSimpleResponse**
+
+### Authorization
+
+[OAuth2PasswordBearer](../README.md#OAuth2PasswordBearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** | Successful Response |  -  |
+|**401** | Unauthorized Error |  * WWW-Authenticate - Authentication type <br>  |
+|**403** | Forbidden Error |  -  |
+|**422** | Validation Error |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **getOutboundUsage**
+> NodeOutboundUsageStatsList getOutboundUsage()
+
+Retrieve usage per outbound tag, over all nodes or one, within a date range.
+
+### Example
+
+```typescript
+import {
+    NodeApi,
+    Configuration
+} from './api';
+
+const configuration = new Configuration();
+const apiInstance = new NodeApi(configuration);
+
+let period: Period; // (optional) (default to undefined)
+let nodeId: number; // (optional) (default to undefined)
+let start: string; // (optional) (default to undefined)
+let end: string; // (optional) (default to undefined)
+
+const { status, data } = await apiInstance.getOutboundUsage(
+    period,
+    nodeId,
+    start,
+    end
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **period** | **Period** |  | (optional) defaults to undefined|
+| **nodeId** | [**number**] |  | (optional) defaults to undefined|
+| **start** | [**string**] |  | (optional) defaults to undefined|
+| **end** | [**string**] |  | (optional) defaults to undefined|
+
+
+### Return type
+
+**NodeOutboundUsageStatsList**
 
 ### Authorization
 
@@ -393,18 +879,18 @@ import {
 const configuration = new Configuration();
 const apiInstance = new NodeApi(configuration);
 
-let start: string; // (optional) (default to undefined)
-let end: string; // (optional) (default to undefined)
 let period: Period; // (optional) (default to undefined)
 let nodeId: number; // (optional) (default to undefined)
 let groupByNode: boolean; // (optional) (default to false)
+let start: string; // (optional) (default to undefined)
+let end: string; // (optional) (default to undefined)
 
 const { status, data } = await apiInstance.getUsage(
-    start,
-    end,
     period,
     nodeId,
-    groupByNode
+    groupByNode,
+    start,
+    end
 );
 ```
 
@@ -412,11 +898,11 @@ const { status, data } = await apiInstance.getUsage(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **start** | [**string**] |  | (optional) defaults to undefined|
-| **end** | [**string**] |  | (optional) defaults to undefined|
 | **period** | **Period** |  | (optional) defaults to undefined|
 | **nodeId** | [**number**] |  | (optional) defaults to undefined|
 | **groupByNode** | [**boolean**] |  | (optional) defaults to false|
+| **start** | [**string**] |  | (optional) defaults to undefined|
+| **end** | [**string**] |  | (optional) defaults to undefined|
 
 
 ### Return type
@@ -443,10 +929,79 @@ const { status, data } = await apiInstance.getUsage(
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
+# **getUserCountMetric**
+> UserCountMetricStatsList getUserCountMetric()
+
+Retrieve one user activity/status count metric from node user usage rows.
+
+### Example
+
+```typescript
+import {
+    NodeApi,
+    Configuration
+} from './api';
+
+const configuration = new Configuration();
+const apiInstance = new NodeApi(configuration);
+
+let metric: UserCountMetric; // (default to undefined)
+let period: Period; // (optional) (default to undefined)
+let nodeId: number; // (optional) (default to undefined)
+let groupByNode: boolean; // (optional) (default to false)
+let start: string; // (optional) (default to undefined)
+let end: string; // (optional) (default to undefined)
+
+const { status, data } = await apiInstance.getUserCountMetric(
+    metric,
+    period,
+    nodeId,
+    groupByNode,
+    start,
+    end
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **metric** | **UserCountMetric** |  | defaults to undefined|
+| **period** | **Period** |  | (optional) defaults to undefined|
+| **nodeId** | [**number**] |  | (optional) defaults to undefined|
+| **groupByNode** | [**boolean**] |  | (optional) defaults to false|
+| **start** | [**string**] |  | (optional) defaults to undefined|
+| **end** | [**string**] |  | (optional) defaults to undefined|
+
+
+### Return type
+
+**UserCountMetricStatsList**
+
+### Authorization
+
+[OAuth2PasswordBearer](../README.md#OAuth2PasswordBearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** | Successful Response |  -  |
+|**401** | Unauthorized Error |  * WWW-Authenticate - Authentication type <br>  |
+|**403** | Forbidden Error |  -  |
+|**422** | Validation Error |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
 # **modifyNode**
 > NodeResponse modifyNode(nodeModify)
 
-Modify a node\'s details. Only accessible to sudo admins.
+Modify a node\'s details. Only accessible to authorized admins.
 
 ### Example
 
@@ -555,6 +1110,66 @@ const { status, data } = await apiInstance.nodeLogs(
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
+# **nodeOutboundsLatency**
+> NodeOutboundsLatencyResponse nodeOutboundsLatency()
+
+Retrieve outbound latency for one outbound or all outbounds of a node.
+
+### Example
+
+```typescript
+import {
+    NodeApi,
+    Configuration
+} from './api';
+
+const configuration = new Configuration();
+const apiInstance = new NodeApi(configuration);
+
+let nodeId: number; // (default to undefined)
+let name: string; // (optional) (default to '')
+let timeout: number; // (optional) (default to undefined)
+
+const { status, data } = await apiInstance.nodeOutboundsLatency(
+    nodeId,
+    name,
+    timeout
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **nodeId** | [**number**] |  | defaults to undefined|
+| **name** | [**string**] |  | (optional) defaults to ''|
+| **timeout** | [**number**] |  | (optional) defaults to undefined|
+
+
+### Return type
+
+**NodeOutboundsLatencyResponse**
+
+### Authorization
+
+[OAuth2PasswordBearer](../README.md#OAuth2PasswordBearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** | Successful Response |  -  |
+|**401** | Unauthorized Error |  * WWW-Authenticate - Authentication type <br>  |
+|**403** | Forbidden Error |  -  |
+|**422** | Validation Error |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
 # **realtimeNodeStats**
 > NodeRealtimeStats realtimeNodeStats()
 
@@ -610,7 +1225,7 @@ const { status, data } = await apiInstance.realtimeNodeStats(
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **realtimeNodesStats**
-> { [key: string]: ResponseRealtimeNodesStatsApiNodesRealtimeStatsGetValue; } realtimeNodesStats()
+> { [key: string]: ResponseRealtimeNodesStatsValue; } realtimeNodesStats()
 
 Retrieve nodes real-time statistics.
 
@@ -634,7 +1249,7 @@ This endpoint does not have any parameters.
 
 ### Return type
 
-**{ [key: string]: ResponseRealtimeNodesStatsApiNodesRealtimeStatsGetValue; }**
+**{ [key: string]: ResponseRealtimeNodesStatsValue; }**
 
 ### Authorization
 
@@ -712,7 +1327,7 @@ const { status, data } = await apiInstance.reconnectAllNode(
 # **reconnectNode**
 > any reconnectNode()
 
-Trigger a reconnection for the specified node. Only accessible to sudo admins.
+Trigger a reconnection for the specified node. Only accessible to authorized admins.
 
 ### Example
 
@@ -817,10 +1432,65 @@ void (empty response body)
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
+# **reorderNodes**
+> reorderNodes(reorderRequest)
+
+Persist the display order of nodes.
+
+### Example
+
+```typescript
+import {
+    NodeApi,
+    Configuration,
+    ReorderRequest
+} from './api';
+
+const configuration = new Configuration();
+const apiInstance = new NodeApi(configuration);
+
+let reorderRequest: ReorderRequest; //
+
+const { status, data } = await apiInstance.reorderNodes(
+    reorderRequest
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **reorderRequest** | **ReorderRequest**|  | |
+
+
+### Return type
+
+void (empty response body)
+
+### Authorization
+
+[OAuth2PasswordBearer](../README.md#OAuth2PasswordBearer)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**204** | Successful Response |  -  |
+|**401** | Unauthorized Error |  * WWW-Authenticate - Authentication type <br>  |
+|**403** | Forbidden Error |  -  |
+|**422** | Validation Error |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
 # **resetNodeUsage**
 > NodeResponse resetNodeUsage()
 
-Reset node traffic usage (uplink and downlink). Creates a log entry in node_usage_reset_logs table. Only accessible to sudo admins.
+Reset node traffic usage (uplink and downlink). Creates a log entry in node_usage_reset_logs table. Only accessible to authorized admins.
 
 ### Example
 
@@ -887,7 +1557,7 @@ const configuration = new Configuration();
 const apiInstance = new NodeApi(configuration);
 
 let nodeId: number; // (default to undefined)
-let flushUsers: boolean; // (optional) (default to false)
+let flushUsers: boolean; // (optional) (default to true)
 
 const { status, data } = await apiInstance.syncNode(
     nodeId,
@@ -900,7 +1570,7 @@ const { status, data } = await apiInstance.syncNode(
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
 | **nodeId** | [**number**] |  | defaults to undefined|
-| **flushUsers** | [**boolean**] |  | (optional) defaults to false|
+| **flushUsers** | [**boolean**] |  | (optional) defaults to true|
 
 
 ### Return type
@@ -1111,11 +1781,11 @@ const configuration = new Configuration();
 const apiInstance = new NodeApi(configuration);
 
 let nodeId: number; // (default to undefined)
-let username: string; // (default to undefined)
+let userId: number; // (default to undefined)
 
 const { status, data } = await apiInstance.userOnlineIpList(
     nodeId,
-    username
+    userId
 );
 ```
 
@@ -1124,7 +1794,7 @@ const { status, data } = await apiInstance.userOnlineIpList(
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
 | **nodeId** | [**number**] |  | defaults to undefined|
-| **username** | [**string**] |  | defaults to undefined|
+| **userId** | [**number**] |  | defaults to undefined|
 
 
 ### Return type
@@ -1167,10 +1837,10 @@ import {
 const configuration = new Configuration();
 const apiInstance = new NodeApi(configuration);
 
-let username: string; // (default to undefined)
+let userId: number; // (default to undefined)
 
 const { status, data } = await apiInstance.userOnlineIpListAllNodes(
-    username
+    userId
 );
 ```
 
@@ -1178,7 +1848,7 @@ const { status, data } = await apiInstance.userOnlineIpListAllNodes(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **username** | [**string**] |  | defaults to undefined|
+| **userId** | [**number**] |  | defaults to undefined|
 
 
 ### Return type
@@ -1222,11 +1892,11 @@ const configuration = new Configuration();
 const apiInstance = new NodeApi(configuration);
 
 let nodeId: number; // (default to undefined)
-let username: string; // (default to undefined)
+let userId: number; // (default to undefined)
 
 const { status, data } = await apiInstance.userOnlineStats(
     nodeId,
-    username
+    userId
 );
 ```
 
@@ -1235,7 +1905,7 @@ const { status, data } = await apiInstance.userOnlineStats(
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
 | **nodeId** | [**number**] |  | defaults to undefined|
-| **username** | [**string**] |  | defaults to undefined|
+| **userId** | [**number**] |  | defaults to undefined|
 
 
 ### Return type

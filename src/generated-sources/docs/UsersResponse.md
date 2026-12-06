@@ -5,7 +5,7 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**users** | [**Array&lt;UserResponse&gt;**](UserResponse.md) |  | [default to undefined]
+**users** | [**Array&lt;UserListItem&gt;**](UserListItem.md) |  | [default to undefined]
 **total** | **number** |  | [default to undefined]
 
 ## Example

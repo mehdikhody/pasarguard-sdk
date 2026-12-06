@@ -9,7 +9,7 @@ Name | Type | Description | Notes
 **address** | **string** |  | [default to undefined]
 **port** | **number** |  | [optional] [default to 62050]
 **api_port** | **number** |  | [optional] [default to 62051]
-**usage_coefficient** | **number** |  | [optional] [default to 1.0]
+**usage_coefficient** | **number** |  | [optional] [default to 1]
 **connection_type** | [**NodeConnectionType**](NodeConnectionType.md) |  | [default to undefined]
 **server_ca** | **string** |  | [default to undefined]
 **keep_alive** | **number** |  | [default to undefined]
@@ -20,7 +20,9 @@ Name | Type | Description | Notes
 **reset_time** | **number** |  | [optional] [default to -1]
 **default_timeout** | **number** |  | [optional] [default to 10]
 **internal_timeout** | **number** |  | [optional] [default to 15]
+**proxy_url** | **string** |  | [optional] [default to undefined]
 **id** | **number** |  | [default to undefined]
+**sort_order** | **number** |  | [optional] [default to 0]
 **xray_version** | **string** |  | [default to undefined]
 **node_version** | **string** |  | [default to undefined]
 **status** | [**NodeStatus**](NodeStatus.md) |  | [default to undefined]
@@ -29,6 +31,7 @@ Name | Type | Description | Notes
 **downlink** | **number** |  | [optional] [default to 0]
 **lifetime_uplink** | **number** |  | [optional] [default to undefined]
 **lifetime_downlink** | **number** |  | [optional] [default to undefined]
+**core_version** | **string** |  | [default to undefined]
 
 ## Example
 
@@ -51,7 +54,9 @@ const instance: NodeResponse = {
     reset_time,
     default_timeout,
     internal_timeout,
+    proxy_url,
     id,
+    sort_order,
     xray_version,
     node_version,
     status,
@@ -60,6 +65,7 @@ const instance: NodeResponse = {
     downlink,
     lifetime_uplink,
     lifetime_downlink,
+    core_version,
 };
 ```
 

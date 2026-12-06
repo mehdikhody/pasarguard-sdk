@@ -6,9 +6,10 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **type** | **string** |  | [default to undefined]
-**packet** | **string** |  | [default to undefined]
-**delay** | **string** |  | [default to undefined]
+**packet** | [**Packet**](Packet.md) |  | [optional] [default to undefined]
+**delay** | [**Delay**](Delay.md) |  | [optional] [default to undefined]
 **apply_to** | **string** |  | [optional] [default to 'ip']
+**rand** | [**Rand**](Rand.md) |  | [optional] [default to undefined]
 
 ## Example
 
@@ -20,6 +21,7 @@ const instance: XrayNoiseSettings = {
     packet,
     delay,
     apply_to,
+    rand,
 };
 ```
 

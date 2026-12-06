@@ -5,7 +5,7 @@ All URIs are relative to *http://localhost*
 |Method | HTTP request | Description|
 |------------- | ------------- | -------------|
 |[**base**](#base) | **GET** / | Base|
-|[**getManifest**](#getmanifest) | **GET** /manifest.json | Get Manifest|
+|[**health**](#health) | **GET** /health | Health|
 
 # **base**
 > string base()
@@ -50,10 +50,9 @@ No authorization required
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
-# **getManifest**
-> any getManifest()
+# **health**
+> { [key: string]: any; } health()
 
-Dynamic PWA manifest generator
 
 ### Example
 
@@ -66,23 +65,16 @@ import {
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
-let startUrl: string; // (optional) (default to undefined)
-
-const { status, data } = await apiInstance.getManifest(
-    startUrl
-);
+const { status, data } = await apiInstance.health();
 ```
 
 ### Parameters
-
-|Name | Type | Description  | Notes|
-|------------- | ------------- | ------------- | -------------|
-| **startUrl** | [**string**] |  | (optional) defaults to undefined|
+This endpoint does not have any parameters.
 
 
 ### Return type
 
-**any**
+**{ [key: string]: any; }**
 
 ### Authorization
 
@@ -98,7 +90,6 @@ No authorization required
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 |**200** | Successful Response |  -  |
-|**422** | Validation Error |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
