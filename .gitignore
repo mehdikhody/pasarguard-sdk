@@ -139,3 +139,6 @@ dist
 
 .openapi-generator
 .DS_Store
+# Skill links into .agents/skills; restore with: npx skills experimental_install
+.claude/skills/*
+!.claude/skills/graphify/
