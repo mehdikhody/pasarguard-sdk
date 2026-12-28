@@ -1,0 +1,27 @@
+name: pasarguard-sdk-e2e
+
+services:
+  panel:
+    image: pasarguard/panel:v5.6.0
+    restart: unless-stopped
+    ports:
+      - '127.0.0.1:8011:8000'
+    environment:
+      UVICORN_HOST: 10.251.0.10
+      UVICORN_PORT: 8000
+      SQLALCHEMY_DATABASE_URL: sqlite+aiosqlite:////var/lib/pasarguard/db.sqlite3
+      DOCS: 'true'
+    networks:
+      panel:
+        ipv4_address: 10.251.0.10
+    volumes:
+      - panel-data:/var/lib/pasarguard
+
+networks:
+  panel:
+    ipam:
+      config:
+        - subnet: 10.251.0.0/24
+
+volumes:
+  panel-data:
