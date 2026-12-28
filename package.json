@@ -1,0 +1,91 @@
+{
+  "name": "pasarguard-sdk",
+  "version": "3.0.0",
+  "license": "MIT",
+  "description": "Zero-dependency, strictly typed TypeScript SDK for the PasarGuard panel API (Node.js 18+ and browsers).",
+  "private": false,
+  "author": "Mehdikhody",
+  "sideEffects": false,
+  "type": "module",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "schema:generate": "openapi-typescript openapi/openapi.json -o src/schema/openapi.d.ts",
+    "typecheck": "tsc --noEmit",
+    "build": "tsup",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "npm run build && node tests/e2e/setup.js && vitest run --config vitest.e2e.config.ts",
+    "lint": "eslint .",
+    "lint:fix": "eslint --fix .",
+    "format": "prettier --write .",
+    "prepare": "husky"
+  },
+  "keywords": [
+    "pasarguard",
+    "pasarguard-sdk",
+    "pasarguard-api",
+    "sdk",
+    "typescript",
+    "openapi",
+    "fetch",
+    "zero-dependency",
+    "vpn",
+    "proxy",
+    "xray",
+    "vless",
+    "vmess",
+    "trojan",
+    "shadowsocks",
+    "wireguard",
+    "hysteria"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mehdikhody/pasarguard-sdk.git"
+  },
+  "bugs": {
+    "url": "https://github.com/mehdikhody/pasarguard-sdk/issues"
+  },
+  "homepage": "https://github.com/mehdikhody/pasarguard-sdk#readme",
+  "devDependencies": {
+    "@commitlint/cli": "^20.3.1",
+    "@commitlint/config-conventional": "^20.3.1",
+    "@eslint/js": "^9.39.2",
+    "@types/node": "^25.0.10",
+    "eslint": "^9.39.2",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-prettier": "^5.5.5",
+    "eslint-plugin-simple-import-sort": "^12.1.1",
+    "globals": "^17.1.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^16.2.7",
+    "openapi-typescript": "^7.13.0",
+    "prettier": "^3.8.1",
+    "tsup": "^8.5.1",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.53.1",
+    "vitest": "^3.2.4"
+  }
+}

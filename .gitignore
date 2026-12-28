@@ -1,0 +1,13 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+*.log
+*.tgz
+.env
+.env.*
+.DS_Store
+.vscode/
+.eslintcache
+.claude/skills/*
+!.claude/skills/graphify/
