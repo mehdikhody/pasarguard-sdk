@@ -1,91 +1,103 @@
 # pasarguard-sdk
 
-Zero-dependency, strictly typed TypeScript SDK for the [PasarGuard](https://github.com/PasarGuard/panel) panel API (`v5.6.0`), built on native `fetch` for Node.js 18+ and browsers.
+Zero-dependency TypeScript SDK for the [PasarGuard](https://github.com/PasarGuard/panel) panel API (`v5.6.0`, OpenAPI 3.1.0). Node.js `>=18`, dual ESM + CJS, strict TypeScript.
 
-## Features
+## How to Setup
 
-- Zero runtime dependencies (uses native `fetch`, `AbortSignal`, `ReadableStream`, and `TextDecoder`)
-- Full type coverage generated directly from `openapi/openapi.json` via `openapi-typescript`
-- Multiple auth strategies: OAuth2 password (single-flight login + automatic 401 refresh), API key (`X-Api-Key`), bearer token (static or async provider), custom strategy, or unauthenticated
-- Built-in retry/backoff (`Retry-After` aware, idempotent methods by default) directly in `FetchTransport`
-- Typed error hierarchy (`AuthenticationError`, `PermissionError`, `NotFoundError`, `ConflictError`, `ValidationError`, `RateLimitError`, `NetworkError`, `TimeoutError`)
-- Async iterators for offset pagination (`pg.users.iterate()`) and SSE node logs (`pg.nodes.streamLogs()`)
-- Raw HTTP helpers (`pg.get`, `pg.post`, `pg.put`, `pg.patch`, `pg.delete`, `pg.request`, `pg.requestRaw`) for calling new or custom endpoints immediately
-
-## Installation
-
-```sh
+```bash
 npm install pasarguard-sdk
 ```
 
-## Quick Start
-
-### Password authentication
+Scoped API keys (`pg_key_...`) are recommended. OAuth2 password login (single-flight + automatic 401 refresh) and bearer tokens (static or async provider) are also supported.
 
 ```ts
 import { PasarGuard } from 'pasarguard-sdk'
 
-const pg = new PasarGuard({
-  baseUrl: 'https://panel.example.com',
-  username: 'admin',
-  password: 'secret',
+const client = new PasarGuard({
+  baseUrl: process.env.PASARGUARD_BASE_URL!,
+  apiKey: process.env.PASARGUARD_API_KEY!,
 })
 
-const me = await pg.admins.getCurrent()
-const user = await pg.users.create({ username: 'alice', data_limit: 1024 ** 3, status: 'active' })
+// Or password login (auto-refreshes on 401)
+// const client = new PasarGuard({
+//   baseUrl: process.env.PASARGUARD_BASE_URL!,
+//   username: process.env.PASARGUARD_USERNAME!,
+//   password: process.env.PASARGUARD_PASSWORD!,
+// })
+
+// Or static / async bearer token
+// const client = new PasarGuard({
+//   baseUrl: process.env.PASARGUARD_BASE_URL!,
+//   token: () => getJwtToken(),
+//   retries: 2,
+//   timeoutMs: 15_000,
+// })
 ```
 
-### API key authentication
+## Examples
+
+### Users (Create / Update / List / Iterate / Delete)
+
+> `data_limit` is stored in **bytes** (`GB * 1024 ** 3`), and `expire` accepts Unix **seconds** or an ISO date-time string. Per-user methods accept either a `username` (`string`) or numeric `id` (`number`).
 
 ```ts
-import { PasarGuard } from 'pasarguard-sdk'
+const GB = 1024 ** 3
+const DAY_SEC = 86_400
 
-const pg = new PasarGuard({
-  baseUrl: 'https://panel.example.com',
-  apiKey: 'pg_key_...',
+// Create
+const user = await client.users.create({
+  username: 'alice',
+  data_limit: 50 * GB,
+  expire: Math.floor(Date.now() / 1000) + 30 * DAY_SEC,
+  status: 'active',
 })
 
-const stats = await pg.system.getStats()
-```
+// Update by username or numeric id
+await client.users.update('alice', { data_limit: 100 * GB, note: 'vip' })
+await client.users.update(user.id, { note: 'updated by id' })
 
-### Bearer token or custom auth
+// Filter by single or multiple statuses
+const page = await client.users.list({ search: 'alice', status: ['active', 'limited'] })
+console.log(page.total, page.users)
 
-```ts
-import { PasarGuard } from 'pasarguard-sdk'
-
-const pg = new PasarGuard({
-  baseUrl: 'https://panel.example.com',
-  token: () => getJwtToken(),
-  retries: 2,
-  timeoutMs: 15_000,
-})
-```
-
-## Pagination
-
-```ts
-for await (const user of pg.users.iterate({ status: ['active', 'limited'] }, { pageSize: 50 })) {
-  console.log(user.username, user.used_traffic)
+// Iterate across all pages lazily
+for await (const item of client.users.iterate({ status: ['active', 'limited'] }, { pageSize: 50 })) {
+  console.log(item.username, item.used_traffic)
 }
+
+// Delete
+await client.users.remove('alice')
 ```
 
-## Streaming Node Logs (SSE)
+### Nodes & Live Logs (SSE)
 
 ```ts
-const controller = new AbortController()
+const nodes = await client.nodes.list({ status: ['connected', 'error'] })
+const stats = await client.nodes.getRealtimeStats(1)
+console.log(nodes.total, stats)
 
-for await (const line of pg.nodes.streamLogs(1, { signal: controller.signal })) {
+const controller = new AbortController()
+for await (const line of client.nodes.streamLogs(1, { signal: controller.signal })) {
   console.log(line)
 }
 ```
 
-## Error Handling
+### Subscriptions
+
+```ts
+const sub = await client.subscriptions.get('sub-token', { userAgent: 'clash', hwid: 'device-1' })
+const info = await client.subscriptions.getInfo('sub-token')
+const clash = await client.subscriptions.getByClientType('sub-token', 'clash')
+console.log(info, sub, clash)
+```
+
+### Error Handling & Raw Requests
 
 ```ts
 import { NotFoundError, RateLimitError, ValidationError } from 'pasarguard-sdk'
 
 try {
-  await pg.users.get('missing-user')
+  await client.users.get('missing-user')
 } catch (error) {
   if (error instanceof NotFoundError) {
     console.log('User not found')
@@ -95,38 +107,46 @@ try {
     console.log('Validation detail:', error.detail)
   }
 }
+
+// Call any new or custom endpoint directly
+const data = await client.get('/api/users', { limit: 10 })
+const created = await client.post('/api/user', { username: 'bob' })
+const raw = await client.requestRaw({ method: 'GET', path: '/api/system' })
+console.log(data, created, raw.status, raw.headers, raw.data)
 ```
 
-## Raw Requests & Custom Transport
+## API Reference
 
-```ts
-const data = await pg.get('/api/users', { limit: 10 })
-const created = await pg.post('/api/user', { username: 'bob' })
-const raw = await pg.requestRaw({ method: 'GET', path: '/api/system' })
-console.log(raw.status, raw.headers, raw.data)
-```
-
-Pass a custom `transport` implementing `HttpTransport` (or a custom `fetch` implementation) to override HTTP behavior without extra layers.
-
-## Architecture
-
-The codebase follows a clean inward-dependency layout enforced by both ESLint and `tests/architecture/dependency-rule.test.ts`:
-
-- `src/core/`: pure ports (`HttpTransport`, `AuthStrategy`, `RetryPolicy`), error hierarchy, query/path serialization, SSE frame parser, pagination iterator, and retry policy. Zero external deps and no global `fetch`.
-- `src/schema/`: OpenAPI-generated types (`openapi.d.ts`) and helper extractors (`types.ts`).
-- `src/transport/`: `FetchTransport` (auth injection, single 401 refresh, retry/backoff, SSE streaming) and `auth/` strategies (`PasswordAuth`, `ApiKeyAuth`, `BearerAuth`, `NoAuth`).
-- `src/resources/`: 17 cohesive resource gateways covering all 217 panel v5.6.0 operations.
-- `src/client.ts`: `PasarGuard` facade and composition root.
+| Resource                 | Methods                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `client.users`           | `create`, `createFromTemplate`, `get`, `update`, `updateWithTemplate`, `remove`, `setDisabled`, `resetUsage`, `revokeSubscription`, `setOwner`, `activateNextPlan`, `getSubscription`, `listSubUpdates`, `getSubUpdateChart`, `list`, `iterate`, `listSimple`, `getUsage`, `getAllUsage`, `getCountMetric`, `getExpired`, `deleteExpired`, `resetAllUsage`, `bulkDelete`, `bulkResetUsage`, `bulkDisable`, `bulkEnable`, `bulkRevokeSubscription`, `bulkSetOwner`, `bulkCreateFromTemplate`, `bulkApplyTemplate`, `bulkModifyExpire`, `bulkModifyDataLimit`, `bulkModifyProxySettings` |
+| `client.admins`          | `login`, `loginMiniApp`, `getCurrent`, `create`, `list`, `iterate`, `listSimple`, `update`, `remove`, `getUsage`, `resetUsage`, `disableUsers`, `activateUsers`, `removeUsers`, `bulkDelete`, `bulkResetUsage`, `bulkDisable`, `bulkEnable`, `bulkDisableUsers`, `bulkActivateUsers`, `bulkRemoveUsers`                                                                                                                                                                                                                                                                                |
+| `client.adminRoles`      | `list`, `iterate`, `listSimple`, `get`, `create`, `update`, `remove`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `client.apiKeys`         | `create`, `list`, `iterate`, `get`, `update`, `remove`, `revoke`, `bulkDelete`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `client.nodes`           | `getSettings`, `getUsage`, `getOutboundUsage`, `getUserCountMetric`, `list`, `iterate`, `listSimple`, `reconnectAll`, `reorder`, `create`, `get`, `update`, `remove`, `triggerUpdate`, `updateCore`, `updateGeofiles`, `resetUsage`, `reconnect`, `sync`, `streamLogs`, `getStats`, `getRealtimeStats`, `getAllRealtimeStats`, `getOutboundsLatency`, `getUserOnlineIpsAllNodes`, `getUserOnlineStats`, `getUserOnlineIps`, `clearUsageData`, `bulkDelete`, `bulkDisable`, `bulkEnable`, `bulkResetUsage`, `bulkReconnect`, `bulkUpdate`                                               |
+| `client.hosts`           | `create`, `get`, `update`, `remove`, `list`, `iterate`, `updateAll`, `bulkDelete`, `bulkDisable`, `bulkEnable`                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `client.groups`          | `create`, `list`, `iterate`, `listSimple`, `get`, `update`, `remove`, `bulkAddToUsers`, `bulkRemoveFromUsers`, `bulkDelete`, `bulkDisable`, `bulkEnable`                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `client.cores`           | `create`, `scanRealityTarget`, `reorder`, `get`, `update`, `remove`, `list`, `iterate`, `listSimple`, `restart`, `bulkDelete`                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `client.clientTemplates` | `create`, `get`, `update`, `remove`, `list`, `iterate`, `listSimple`, `bulkDelete`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `client.userTemplates`   | `create`, `get`, `update`, `remove`, `list`, `iterate`, `listSimple`, `bulkDelete`, `bulkDisable`, `bulkEnable`                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `client.userHwid`        | `list`, `remove`, `reset`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `client.subscriptions`   | `get`, `getHeaders`, `getInfo`, `getRaw`, `getApps`, `getUsage`, `getByClientType`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `client.passkeys`        | `list`, `listForAdmin`, `remove`, `removeForAdmin`, `loginOptions`, `loginVerify`, `registerOptions`, `registerVerify`, `adminRegisterOptions`, `adminRegisterVerify`                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `client.settings`        | `get`, `update`, `getGeneral`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `client.setup`           | `createOwner`, `resetOwnerPassword`, `deleteOwner`, `upgradeOwner`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `client.system`          | `getStats`, `getResources`, `getUsersStats`, `getInbounds`, `getInboundDetails`, `getWireguardSubnets`, `getWorkersHealth`                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `client.health`          | `base`, `health`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `client` (raw & auth)    | `authorize`, `getAuthHeaders`, `request`, `requestRaw`, `get`, `post`, `put`, `patch`, `delete`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 
 ## Development
 
-```sh
-npm run schema:generate
-npm run typecheck
-npm run lint
-npm test
-npm run build
-npm run test:e2e # requires Docker
+```bash
+npm run schema:generate  # Regenerate src/schema/openapi.d.ts from openapi/openapi.json
+npm run typecheck        # Strict TypeScript check
+npm run lint             # ESLint + Prettier + layer import rules
+npm test                 # Unit and architecture tests
+npm run build            # Dual ESM + CJS build via tsup
+npm run test:e2e         # Docker-backed PasarGuard panel e2e suite
 ```
 
 ## License
