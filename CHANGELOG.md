@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.0.0] - 2026-12-29
+
 ### Added
 
 - Clean-room rewrite targeting PasarGuard panel v5.6.0 with a 3-ring Clean Architecture.
@@ -18,3 +20,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Async iterators for offset pagination (`iterate()`) and Server-Sent Events node log streaming (`nodes.streamLogs()`).
 - Unit test suite using Vitest and `FakeTransport`, plus Docker-backed e2e suite.
 - GitHub Actions CI, e2e, and OIDC trusted publishing release workflow (`release.yml`).
+
+[Unreleased]: https://github.com/mehdikhody/pasarguard-sdk/compare/v3.0.0...HEAD
+[3.0.0]: https://github.com/mehdikhody/pasarguard-sdk/releases/tag/v3.0.0
