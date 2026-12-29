@@ -1,6 +1,6 @@
 {
   "name": "pasarguard-sdk",
-  "version": "3.0.0",
+  "version": "4.0.0",
   "license": "MIT",
   "description": "Zero-dependency, strictly typed TypeScript SDK for the PasarGuard panel API (Node.js 18+ and browsers).",
   "private": false,
