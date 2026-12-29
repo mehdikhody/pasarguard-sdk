@@ -23618,6 +23618,12 @@
             "title": "Password"
           },
           "packetSize": {
+            "anyOf": [
+              {},
+              {
+                "type": "null"
+              }
+            ],
             "title": "Packetsize"
           }
         },

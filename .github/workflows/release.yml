@@ -40,6 +40,7 @@ jobs:
             exit 1
           fi
       - run: npm ci
+      - run: npm run check:api
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test

@@ -1,0 +1,10 @@
+{
+  "source": "pasarguard/panel:v5.6.0",
+  "tag": "v5.6.0",
+  "openapiVersion": "3.1.0",
+  "apiVersion": "5.6.0",
+  "pathCount": 185,
+  "operationCount": 217,
+  "schemaCount": 276,
+  "syncedAt": "2026-12-29T00:39:53.269Z"
+}

@@ -138,15 +138,18 @@ console.log(data, created, raw.status, raw.headers, raw.data)
 | `client.health`          | `base`, `health`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | `client` (raw & auth)    | `authorize`, `getAuthHeaders`, `request`, `requestRaw`, `get`, `post`, `put`, `patch`, `delete`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 
-## Development
+## Development & OpenAPI Sync
 
 ```bash
-npm run schema:generate  # Regenerate src/schema/openapi.d.ts from openapi/openapi.json
-npm run typecheck        # Strict TypeScript check
-npm run lint             # ESLint + Prettier + layer import rules
-npm test                 # Unit and architecture tests
-npm run build            # Dual ESM + CJS build via tsup
-npm run test:e2e         # Docker-backed PasarGuard panel e2e suite
+npm run sync:api      # Export latest PasarGuard panel openapi.json (Docker or --url) and regenerate types
+npm run generate:api  # Regenerate src/schema/openapi.d.ts from local openapi/openapi.json
+npm run check:api     # Verify src/schema/openapi.d.ts matches openapi/openapi.json
+npm run update:api    # Sync OpenAPI, typecheck, lint, build, and run tests
+npm run typecheck     # Strict TypeScript check
+npm run lint          # ESLint + Prettier + layer import rules
+npm run build         # Dual ESM + CJS build via tsup
+npm test              # Unit and architecture tests
+npm run test:e2e      # Docker-backed PasarGuard panel e2e suite
 ```
 
 ## License

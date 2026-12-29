@@ -31,15 +31,19 @@
     "LICENSE"
   ],
   "scripts": {
-    "schema:generate": "openapi-typescript openapi/openapi.json -o src/schema/openapi.d.ts",
-    "typecheck": "tsc --noEmit",
+    "sync:api": "node scripts/sync-openapi.mjs",
+    "generate:api": "node scripts/sync-openapi.mjs --local",
+    "check:api": "node scripts/sync-openapi.mjs --local --check",
+    "update:api": "npm run sync:api && npm run typecheck && npm run lint && npm run build && npm test",
     "build": "tsup",
+    "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "npm run build && node tests/e2e/setup.js && vitest run --config vitest.e2e.config.ts",
     "lint": "eslint .",
     "lint:fix": "eslint --fix .",
     "format": "prettier --write .",
+    "prepublishOnly": "npm run check:api && npm run typecheck && npm run lint && npm run build && npm test",
     "prepare": "husky"
   },
   "keywords": [
