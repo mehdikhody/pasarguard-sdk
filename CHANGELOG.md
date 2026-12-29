@@ -17,4 +17,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Resource gateways covering all 217 PasarGuard panel v5.6.0 operations across 17 routers, with unified username/id references for users and admins.
 - Async iterators for offset pagination (`iterate()`) and Server-Sent Events node log streaming (`nodes.streamLogs()`).
 - Unit test suite using Vitest and `FakeTransport`, plus Docker-backed e2e suite.
-- GitHub Actions CI, e2e, and tag-triggered npm publish workflows.
+- GitHub Actions CI, e2e, and OIDC trusted publishing release workflow (`release.yml`).

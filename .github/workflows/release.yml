@@ -1,0 +1,130 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      dist_tag:
+        description: Optional npm dist-tag override (defaults to latest, or next for prereleases)
+        required: false
+        default: ''
+        type: string
+      dry_run:
+        description: Run npm publish --dry-run and skip GitHub Release creation
+        required: false
+        default: false
+        type: boolean
+
+permissions: {}
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Verify tag matches package.json
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          PKG_VERSION="$(node -p "require('./package.json').version")"
+          if [ "$TAG_VERSION" != "$PKG_VERSION" ]; then
+            echo "Tag version ($TAG_VERSION) does not match package.json version ($PKG_VERSION)"
+            exit 1
+          fi
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    environment: publish
+    permissions:
+      id-token: write
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Ensure npm supports OIDC trusted publishing
+        run: |
+          NPM_VERSION="$(npm --version)"
+          echo "Detected npm $NPM_VERSION"
+          node -e "const [maj, min, pat] = process.argv[1].split('.').map(Number); const ok = maj > 11 || (maj === 11 && (min > 5 || (min === 5 && pat >= 1))); process.exit(ok ? 0 : 1)" "$NPM_VERSION" || npm install -g npm@latest
+      - run: npm ci
+      - run: npm run build
+      - name: Resolve npm dist-tag
+        id: dist_tag
+        env:
+          INPUT_DIST_TAG: ${{ inputs.dist_tag }}
+        run: |
+          PKG_VERSION="$(node -p "require('./package.json').version")"
+          if [ -n "$INPUT_DIST_TAG" ]; then
+            TAG="$INPUT_DIST_TAG"
+          elif [[ "$PKG_VERSION" == *-* ]]; then
+            TAG="next"
+          else
+            TAG="latest"
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$PKG_VERSION" >> "$GITHUB_OUTPUT"
+      - name: Publish to npm (dry run)
+        if: inputs.dry_run
+        run: npm publish --dry-run --tag "${{ steps.dist_tag.outputs.tag }}" --access public
+      - name: Publish to npm
+        if: ${{ !inputs.dry_run }}
+        run: npm publish --provenance --tag "${{ steps.dist_tag.outputs.tag }}" --access public
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v') && !inputs.dry_run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          VERSION: ${{ steps.dist_tag.outputs.version }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "GitHub Release $TAG already exists; skipping."
+            exit 0
+          fi
+          NOTES_FILE="$(mktemp)"
+          HAS_NOTES="$(node - "$NOTES_FILE" <<'EOF'
+          const fs = require('node:fs')
+          const version = process.env.VERSION
+          const out = process.argv[2]
+          const lines = fs.readFileSync('CHANGELOG.md', 'utf8').split(/\r?\n/)
+          const start = lines.findIndex(line => line.startsWith(`## [${version}]`))
+          if (start === -1) {
+            console.log('no')
+            process.exit(0)
+          }
+          const rest = lines.slice(start + 1)
+          const end = rest.findIndex(line => line.startsWith('## ['))
+          const section = (end === -1 ? rest : rest.slice(0, end)).join('\n').trim()
+          if (section) {
+            fs.writeFileSync(out, `${section}\n`)
+            console.log('yes')
+          } else {
+            console.log('no')
+          }
+          EOF
+          )"
+          EXTRA_ARGS=()
+          if [[ "$TAG" == *-* ]]; then
+            EXTRA_ARGS+=(--prerelease)
+          fi
+          if [ "$HAS_NOTES" = "yes" ]; then
+            gh release create "$TAG" --title "$TAG" --notes-file "$NOTES_FILE" "${EXTRA_ARGS[@]}"
+          else
+            gh release create "$TAG" --title "$TAG" --generate-notes "${EXTRA_ARGS[@]}"
+          fi
