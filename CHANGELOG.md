@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking:** Replaced `createPasarGuardClient` / `PasarGuardClient` with `new PasarGuard(options)` supporting flat shorthand auth options (`apiKey`, `username`+`password`, `token`) alongside `auth`.
+- **Breaking:** `HttpTransport.request()` now returns decoded data `Promise<T>` directly; use `requestRaw()` for `{ status, headers, data }`. Added `get`, `post`, `put`, `patch`, `delete`, `request`, and `requestRaw` helpers on `PasarGuard`.
+- Flattened `src/adapters/auth` and `src/adapters/http` into `src/transport/`, and `src/adapters/resources` into `src/resources/`. Auth injection, single 401 refresh, and retry/backoff now live directly in `FetchTransport`.
+- Added `tests/architecture/dependency-rule.test.ts` enforcing inward-only layer imports.
+
+### Removed
+
+- **Breaking:** Removed the middleware layer (`Middleware`, `NextHandler`, `composeMiddleware`, `createAuthMiddleware`, `createRetryMiddleware`, `PipelineTransport`, and `options.middleware`).
+
 ## [3.0.0] - 2026-12-29
 
 ### Added

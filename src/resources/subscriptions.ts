@@ -1,5 +1,5 @@
-import type { QueryParams, RequestOptions } from '../../core/ports'
-import type { OpQuery, OpResponse, Schemas } from '../../schema/types'
+import type { QueryParams, RequestOptions } from '../core/ports'
+import type { OpQuery, OpResponse, Schemas } from '../schema/types'
 import { formatPath, ResourceBase } from './base'
 
 export interface SubscriptionHeaders {

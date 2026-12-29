@@ -1,6 +1,6 @@
-import { paginateOffset, type PaginationOptions } from '../../core/pagination'
-import type { QueryParams, RequestOptions } from '../../core/ports'
-import type { EntityRef, OpBody, OpQuery, OpResponse, Schemas } from '../../schema/types'
+import { paginateOffset, type PaginationOptions } from '../core/pagination'
+import type { QueryParams, RequestOptions } from '../core/ports'
+import type { EntityRef, OpBody, OpQuery, OpResponse, Schemas } from '../schema/types'
 import { entityPath, ResourceBase } from './base'
 
 export type AdminRef = EntityRef

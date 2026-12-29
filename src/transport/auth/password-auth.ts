@@ -62,9 +62,9 @@ export class PasswordAuth implements AuthStrategy {
   }
 
   private async fetchToken(signal?: AbortSignal): Promise<string> {
-    let response
+    let data: TokenPayload
     try {
-      response = await this.transport.request<TokenPayload>({
+      data = await this.transport.request<TokenPayload>({
         method: 'POST',
         path: '/api/admin/token',
         body: { username: this.username, password: this.password },
@@ -82,7 +82,7 @@ export class PasswordAuth implements AuthStrategy {
       })
     }
 
-    const token = response.data?.access_token
+    const token = data?.access_token
     if (!token) {
       this.token = undefined
       throw new AuthenticationError({

@@ -1,7 +1,7 @@
-import { paginateOffset, type PaginationOptions } from '../../core/pagination'
-import type { QueryParams, RequestOptions } from '../../core/ports'
-import { parseSseStream } from '../../core/sse'
-import type { OpBody, OpQuery, OpResponse, Schemas } from '../../schema/types'
+import { paginateOffset, type PaginationOptions } from '../core/pagination'
+import type { QueryParams, RequestOptions } from '../core/ports'
+import { parseSseStream } from '../core/sse'
+import type { OpBody, OpQuery, OpResponse, Schemas } from '../schema/types'
 import { formatPath, ResourceBase } from './base'
 
 export type NodeListQuery = NonNullable<OpQuery<'/api/nodes', 'get'>>

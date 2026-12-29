@@ -51,8 +51,10 @@ export default defineConfig([
           patterns: [
             {
               group: [
-                '../adapters/**',
-                '../adapters',
+                '../transport/**',
+                '../transport',
+                '../resources/**',
+                '../resources',
                 '../schema/**',
                 '../schema',
                 '../client*',
@@ -67,7 +69,7 @@ export default defineConfig([
     },
   },
   {
-    files: ['src/adapters/resources/**/*.ts'],
+    files: ['src/transport/**/*.ts'],
     rules: {
       'no-restricted-imports': [
         'error',
@@ -75,15 +77,18 @@ export default defineConfig([
           patterns: [
             {
               group: [
-                '../http/**',
-                '../http',
-                '../auth/**',
-                '../auth',
+                '../resources/**',
+                '../resources',
+                '../schema/**',
+                '../schema',
+                '../client*',
+                '../../resources/**',
+                '../../schema/**',
                 '../../client*',
-                '../../../tests/**',
+                '../../tests/**',
                 '**/tests/**',
               ],
-              message: 'Resource adapters may depend only on core/ and schema/.',
+              message: 'Transport layer may depend only on core/.',
             },
           ],
         },
@@ -91,7 +96,7 @@ export default defineConfig([
     },
   },
   {
-    files: ['src/adapters/auth/**/*.ts'],
+    files: ['src/transport/auth/**/*.ts'],
     rules: {
       'no-restricted-imports': [
         'error',
@@ -99,15 +104,32 @@ export default defineConfig([
           patterns: [
             {
               group: [
-                '../http/**',
-                '../http',
-                '../resources/**',
-                '../resources',
+                '../fetch-transport*',
+                '../../resources/**',
+                '../../resources',
+                '../../schema/**',
+                '../../schema',
                 '../../client*',
                 '../../../tests/**',
                 '**/tests/**',
               ],
-              message: 'Auth adapters may depend only on core/.',
+              message: 'Auth strategies may depend only on core/.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ['src/resources/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['../transport/**', '../transport', '../client*', '../../tests/**', '**/tests/**'],
+              message: 'Resources may depend only on core/ and schema/.',
             },
           ],
         },

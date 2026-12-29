@@ -41,7 +41,8 @@ export interface StreamRequest {
 }
 
 export interface HttpTransport {
-  request<T = unknown>(req: HttpRequest): Promise<HttpResponse<T>>
+  request<T = unknown>(req: HttpRequest): Promise<T>
+  requestRaw<T = unknown>(req: HttpRequest): Promise<HttpResponse<T>>
   stream(req: StreamRequest): Promise<AsyncIterable<string>>
 }
 
@@ -49,10 +50,6 @@ export interface AuthStrategy {
   getAuthHeaders(signal?: AbortSignal): Promise<Record<string, string>>
   onUnauthorized?(signal?: AbortSignal): Promise<boolean>
 }
-
-export type NextHandler = (req: HttpRequest) => Promise<HttpResponse<unknown>>
-
-export type Middleware = (req: HttpRequest, next: NextHandler) => Promise<HttpResponse<unknown>>
 
 export interface RetryContext {
   request: HttpRequest

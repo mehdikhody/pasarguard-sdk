@@ -1,6 +1,6 @@
-import { paginateOffset, type PaginationOptions } from '../../core/pagination'
-import type { QueryParams, RequestOptions } from '../../core/ports'
-import type { OpBody, OpQuery, OpResponse, Schemas } from '../../schema/types'
+import { paginateOffset, type PaginationOptions } from '../core/pagination'
+import type { QueryParams, RequestOptions } from '../core/ports'
+import type { OpBody, OpQuery, OpResponse, Schemas } from '../schema/types'
 import { formatPath, ResourceBase } from './base'
 
 export type UserTemplateListQuery = NonNullable<OpQuery<'/api/user_templates', 'get'>>

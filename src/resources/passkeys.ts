@@ -1,5 +1,5 @@
-import type { RequestOptions } from '../../core/ports'
-import type { OpBody, OpResponse } from '../../schema/types'
+import type { RequestOptions } from '../core/ports'
+import type { OpBody, OpResponse } from '../schema/types'
 import { formatPath, ResourceBase } from './base'
 
 export class PasskeysResource extends ResourceBase {

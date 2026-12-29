@@ -1,6 +1,6 @@
-import type { HttpMethod, HttpRequest, HttpTransport, QueryParams, RequestOptions } from '../../core/ports'
-import { buildPath } from '../../core/query'
-import type { EntityRef } from '../../schema/types'
+import type { HttpMethod, HttpRequest, HttpTransport, QueryParams, RequestOptions } from '../core/ports'
+import { buildPath } from '../core/query'
+import type { EntityRef } from '../schema/types'
 
 export type ResourceRequestConfig = RequestOptions & {
   query?: QueryParams
@@ -26,8 +26,8 @@ export abstract class ResourceBase {
     this.transport = transport
   }
 
-  protected async send<T>(method: HttpMethod, path: string, config: ResourceRequestConfig = {}): Promise<T> {
-    const res = await this.transport.request<T>({
+  protected send<T>(method: HttpMethod, path: string, config: ResourceRequestConfig = {}): Promise<T> {
+    return this.transport.request<T>({
       method,
       path,
       query: config.query,
@@ -39,7 +39,6 @@ export abstract class ResourceBase {
       timeoutMs: config.timeoutMs,
       skipAuth: config.skipAuth,
     })
-    return res.data
   }
 
   protected httpGet<T>(path: string, config?: ResourceRequestConfig): Promise<T> {

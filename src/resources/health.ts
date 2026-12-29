@@ -1,5 +1,5 @@
-import type { RequestOptions } from '../../core/ports'
-import type { OpResponse } from '../../schema/types'
+import type { RequestOptions } from '../core/ports'
+import type { OpResponse } from '../schema/types'
 import { ResourceBase } from './base'
 
 export class HealthResource extends ResourceBase {

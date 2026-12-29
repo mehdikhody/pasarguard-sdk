@@ -1,9 +1,14 @@
-import { createHttpError, NetworkError, TimeoutError } from '../../core/errors'
-import type { HttpRequest, HttpResponse, HttpTransport, StreamRequest } from '../../core/ports'
-import { serializeQuery } from '../../core/query'
+import { AuthenticationError, createHttpError, NetworkError, TimeoutError } from '../core/errors'
+import type { AuthStrategy, HttpRequest, HttpResponse, HttpTransport, RetryPolicy, StreamRequest } from '../core/ports'
+import { serializeQuery } from '../core/query'
+
+export type SleepFn = (ms: number, signal?: AbortSignal) => Promise<void>
 
 export interface FetchTransportOptions {
   baseUrl: string
+  auth?: AuthStrategy
+  retryPolicy?: RetryPolicy | null
+  sleep?: SleepFn
   defaultHeaders?: Record<string, string>
   timeoutMs?: number
   fetch?: typeof globalThis.fetch
@@ -13,6 +18,35 @@ interface CombinedSignal {
   signal?: AbortSignal
   didTimeout: () => boolean
   cleanup: () => void
+}
+
+function hasAuthHeader(headers?: Record<string, string>): boolean {
+  if (!headers) return false
+  return Object.keys(headers).some(key => {
+    const lower = key.toLowerCase()
+    return lower === 'authorization' || lower === 'x-api-key'
+  })
+}
+
+export function defaultSleep(ms: number, signal?: AbortSignal): Promise<void> {
+  if (ms <= 0) return Promise.resolve()
+  if (signal?.aborted) {
+    return Promise.reject(signal.reason ?? new DOMException('The operation was aborted.', 'AbortError'))
+  }
+
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      signal?.removeEventListener('abort', onAbort)
+      resolve()
+    }, ms)
+
+    const onAbort = () => {
+      clearTimeout(timer)
+      reject(signal?.reason ?? new DOMException('The operation was aborted.', 'AbortError'))
+    }
+
+    signal?.addEventListener('abort', onAbort, { once: true })
+  })
 }
 
 export function combineSignals(callerSignal?: AbortSignal, timeoutMs?: number): CombinedSignal {
@@ -132,12 +166,18 @@ async function* decodeBodyStream(body: ReadableStream<Uint8Array>): AsyncGenerat
 
 export class FetchTransport implements HttpTransport {
   private readonly baseUrl: string
+  private readonly auth?: AuthStrategy
+  private readonly retryPolicy?: RetryPolicy | null
+  private readonly sleep: SleepFn
   private readonly defaultHeaders: Record<string, string>
   private readonly defaultTimeoutMs?: number
   private readonly fetchImpl: typeof globalThis.fetch
 
   constructor(options: FetchTransportOptions) {
     this.baseUrl = options.baseUrl.replace(/\/+$/, '')
+    this.auth = options.auth
+    this.retryPolicy = options.retryPolicy
+    this.sleep = options.sleep ?? defaultSleep
     this.defaultHeaders = { ...options.defaultHeaders }
     this.defaultTimeoutMs = options.timeoutMs
     this.fetchImpl = options.fetch ?? globalThis.fetch
@@ -146,15 +186,55 @@ export class FetchTransport implements HttpTransport {
     }
   }
 
-  async request<T = unknown>(req: HttpRequest): Promise<HttpResponse<T>> {
-    const url = `${this.baseUrl}${req.path}${serializeQuery(req.query)}`
+  async request<T = unknown>(req: HttpRequest): Promise<T> {
+    const response = await this.requestRaw<T>(req)
+    return response.data
+  }
+
+  async requestRaw<T = unknown>(req: HttpRequest): Promise<HttpResponse<T>> {
+    let attempt = 0
+    while (true) {
+      try {
+        return await this.executeOnce<T>(req, false)
+      } catch (error) {
+        if (!this.retryPolicy) throw error
+        const ctx = { request: req, error, attempt }
+        if (!this.retryPolicy.shouldRetry(ctx)) throw error
+        const delayMs = this.retryPolicy.getDelayMs(ctx)
+        attempt += 1
+        await this.sleep(delayMs, req.signal)
+      }
+    }
+  }
+
+  stream(req: StreamRequest): Promise<AsyncIterable<string>> {
+    return this.executeStream(req, false)
+  }
+
+  private async resolveHeaders(
+    reqHeaders: Record<string, string> | undefined,
+    skipAuth: boolean | undefined,
+    signal: AbortSignal | undefined
+  ): Promise<Headers> {
     const headers = new Headers(this.defaultHeaders)
-    if (req.headers) {
-      for (const [key, value] of Object.entries(req.headers)) {
+    const shouldAttachAuth = Boolean(this.auth && !skipAuth && !hasAuthHeader(reqHeaders))
+    if (shouldAttachAuth && this.auth) {
+      const authHeaders = await this.auth.getAuthHeaders(signal)
+      for (const [key, value] of Object.entries(authHeaders)) {
         headers.set(key, value)
       }
     }
+    if (reqHeaders) {
+      for (const [key, value] of Object.entries(reqHeaders)) {
+        headers.set(key, value)
+      }
+    }
+    return headers
+  }
 
+  private async executeOnce<T>(req: HttpRequest, retriedAuth: boolean): Promise<HttpResponse<T>> {
+    const url = `${this.baseUrl}${req.path}${serializeQuery(req.query)}`
+    const headers = await this.resolveHeaders(req.headers, req.skipAuth, req.signal)
     const body = serializeBody(req.body, req.bodyType, headers)
     const timeoutMs = req.timeoutMs ?? this.defaultTimeoutMs
     const { signal, didTimeout, cleanup } = combineSignals(req.signal, timeoutMs)
@@ -181,22 +261,30 @@ export class FetchTransport implements HttpTransport {
 
     if (!res.ok) {
       const detail = await parseErrorDetail(res)
-      throw createHttpError(res.status, detail, res.headers, url)
+      const error = createHttpError(res.status, detail, res.headers, url)
+      if (
+        error instanceof AuthenticationError &&
+        !retriedAuth &&
+        this.auth?.onUnauthorized &&
+        !req.skipAuth &&
+        !hasAuthHeader(req.headers)
+      ) {
+        const refreshed = await this.auth.onUnauthorized(req.signal)
+        if (refreshed) {
+          return this.executeOnce<T>(req, true)
+        }
+      }
+      throw error
     }
 
     const data = await this.parseResponse<T>(res, req)
     return { status: res.status, headers: res.headers, data }
   }
 
-  async stream(req: StreamRequest): Promise<AsyncIterable<string>> {
+  private async executeStream(req: StreamRequest, retriedAuth: boolean): Promise<AsyncIterable<string>> {
     const url = `${this.baseUrl}${req.path}${serializeQuery(req.query)}`
-    const headers = new Headers(this.defaultHeaders)
+    const headers = await this.resolveHeaders(req.headers, req.skipAuth, req.signal)
     headers.set('Accept', 'text/event-stream')
-    if (req.headers) {
-      for (const [key, value] of Object.entries(req.headers)) {
-        headers.set(key, value)
-      }
-    }
 
     let res: Response
     try {
@@ -214,7 +302,20 @@ export class FetchTransport implements HttpTransport {
 
     if (!res.ok) {
       const detail = await parseErrorDetail(res)
-      throw createHttpError(res.status, detail, res.headers, url)
+      const error = createHttpError(res.status, detail, res.headers, url)
+      if (
+        error instanceof AuthenticationError &&
+        !retriedAuth &&
+        this.auth?.onUnauthorized &&
+        !req.skipAuth &&
+        !hasAuthHeader(req.headers)
+      ) {
+        const refreshed = await this.auth.onUnauthorized(req.signal)
+        if (refreshed) {
+          return this.executeStream(req, true)
+        }
+      }
+      throw error
     }
 
     if (!res.body) {

@@ -59,7 +59,12 @@ export class FakeTransport implements HttpTransport {
     return this
   }
 
-  async request<T = unknown>(req: HttpRequest): Promise<HttpResponse<T>> {
+  async request<T = unknown>(req: HttpRequest): Promise<T> {
+    const response = await this.requestRaw<T>(req)
+    return response.data
+  }
+
+  async requestRaw<T = unknown>(req: HttpRequest): Promise<HttpResponse<T>> {
     this.requests.push(req)
     const handler = this.requestQueue.shift() ?? this.defaultHandler
     const result = await handler(req)

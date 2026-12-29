@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import { ApiKeyAuth } from '../../src/adapters/auth/api-key-auth'
-import { BearerAuth } from '../../src/adapters/auth/bearer-auth'
-import { NoAuth } from '../../src/adapters/auth/no-auth'
-import { PasswordAuth } from '../../src/adapters/auth/password-auth'
 import { AuthenticationError } from '../../src/core/errors'
+import { ApiKeyAuth } from '../../src/transport/auth/api-key-auth'
+import { BearerAuth } from '../../src/transport/auth/bearer-auth'
+import { NoAuth } from '../../src/transport/auth/no-auth'
+import { PasswordAuth } from '../../src/transport/auth/password-auth'
 import { FakeTransport } from '../fakes/fake-transport'
 
 describe('ApiKeyAuth', () => {

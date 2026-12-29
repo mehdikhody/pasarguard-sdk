@@ -1,5 +1,5 @@
-import type { QueryParams, RequestOptions } from '../../core/ports'
-import type { OpQuery, OpResponse } from '../../schema/types'
+import type { QueryParams, RequestOptions } from '../core/ports'
+import type { OpQuery, OpResponse } from '../schema/types'
 import { ResourceBase } from './base'
 
 export class SystemResource extends ResourceBase {

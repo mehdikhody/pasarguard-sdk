@@ -1,5 +1,13 @@
-import { ApiKeyAuth, BearerAuth, NoAuth, PasswordAuth, type TokenProvider } from './adapters/auth'
-import { createAuthMiddleware, createRetryMiddleware, FetchTransport, PipelineTransport } from './adapters/http'
+import type {
+  AuthStrategy,
+  HttpRequest,
+  HttpResponse,
+  HttpTransport,
+  QueryParams,
+  RequestOptions,
+  RetryPolicy,
+} from './core/ports'
+import { createDefaultRetryPolicy } from './core/retry'
 import {
   AdminRolesResource,
   AdminsResource,
@@ -18,9 +26,8 @@ import {
   UserHwidResource,
   UsersResource,
   UserTemplatesResource,
-} from './adapters/resources'
-import type { AuthStrategy, HttpRequest, HttpResponse, HttpTransport, Middleware, RetryPolicy } from './core/ports'
-import { createDefaultRetryPolicy } from './core/retry'
+} from './resources'
+import { ApiKeyAuth, BearerAuth, FetchTransport, NoAuth, PasswordAuth, type TokenProvider } from './transport'
 
 export type AuthConfig =
   | { type: 'password'; username: string; password: string; token?: string }
@@ -29,13 +36,16 @@ export type AuthConfig =
   | { type: 'custom'; strategy: AuthStrategy }
   | { type: 'none' }
 
-export interface PasarGuardClientConfig {
+export interface PasarGuardOptions {
   baseUrl: string
   auth?: AuthConfig
+  apiKey?: string
+  username?: string
+  password?: string
+  token?: TokenProvider
   timeoutMs?: number
   retries?: number | RetryPolicy | false
   headers?: Record<string, string>
-  middleware?: readonly Middleware[]
   fetch?: typeof globalThis.fetch
   transport?: HttpTransport
 }
@@ -57,36 +67,49 @@ function validateBaseUrl(baseUrl: string, hasCustomTransport: boolean): void {
   }
 }
 
-function createAuthStrategy(auth: AuthConfig | undefined, transport: HttpTransport): AuthStrategy {
-  switch (auth?.type ?? 'none') {
-    case 'password': {
-      const cfg = auth as Extract<AuthConfig, { type: 'password' }>
-      return new PasswordAuth(transport, {
-        username: cfg.username,
-        password: cfg.password,
-        token: cfg.token,
-      })
+function resolveAuth(options: PasarGuardOptions): AuthConfig {
+  if (options.auth) return options.auth
+  if (options.apiKey !== undefined) return { type: 'apiKey', apiKey: options.apiKey }
+  if (options.username !== undefined && options.password !== undefined) {
+    return {
+      type: 'password',
+      username: options.username,
+      password: options.password,
+      token: typeof options.token === 'string' ? options.token : undefined,
     }
+  }
+  if (options.token !== undefined) return { type: 'bearer', token: options.token }
+  return { type: 'none' }
+}
+
+function createAuthStrategy(auth: AuthConfig, transport: HttpTransport): AuthStrategy {
+  switch (auth.type) {
+    case 'password':
+      return new PasswordAuth(transport, {
+        username: auth.username,
+        password: auth.password,
+        token: auth.token,
+      })
     case 'apiKey':
-      return new ApiKeyAuth((auth as Extract<AuthConfig, { type: 'apiKey' }>).apiKey)
+      return new ApiKeyAuth(auth.apiKey)
     case 'bearer':
-      return new BearerAuth((auth as Extract<AuthConfig, { type: 'bearer' }>).token)
+      return new BearerAuth(auth.token)
     case 'custom':
-      return (auth as Extract<AuthConfig, { type: 'custom' }>).strategy
+      return auth.strategy
     case 'none':
       return new NoAuth()
   }
 }
 
-function resolveRetryPolicy(retries: PasarGuardClientConfig['retries']): RetryPolicy | null {
+function resolveRetryPolicy(retries: PasarGuardOptions['retries']): RetryPolicy | null {
   if (retries === false) return null
   if (typeof retries === 'number') return createDefaultRetryPolicy({ maxRetries: retries })
   if (retries !== undefined) return retries
   return createDefaultRetryPolicy()
 }
 
-export class PasarGuardClient {
-  private readonly transport: HttpTransport
+export class PasarGuard {
+  readonly transport: HttpTransport
   private readonly authStrategy: AuthStrategy
 
   readonly health: HealthResource
@@ -107,28 +130,30 @@ export class PasarGuardClient {
   readonly userHwid: UserHwidResource
   readonly passkeys: PasskeysResource
 
-  constructor(config: PasarGuardClientConfig) {
-    validateBaseUrl(config.baseUrl, config.transport !== undefined)
+  constructor(options: PasarGuardOptions) {
+    validateBaseUrl(options.baseUrl, options.transport !== undefined)
 
-    const baseTransport =
-      config.transport ??
-      new FetchTransport({
-        baseUrl: config.baseUrl,
-        defaultHeaders: config.headers,
-        timeoutMs: config.timeoutMs,
-        fetch: config.fetch,
+    const resolvedAuth = resolveAuth(options)
+    if (options.transport) {
+      this.transport = options.transport
+      this.authStrategy = createAuthStrategy(resolvedAuth, options.transport)
+    } else {
+      const authTransport = new FetchTransport({
+        baseUrl: options.baseUrl,
+        defaultHeaders: options.headers,
+        timeoutMs: options.timeoutMs,
+        fetch: options.fetch,
       })
-
-    this.authStrategy = createAuthStrategy(config.auth, baseTransport)
-
-    const retryPolicy = resolveRetryPolicy(config.retries)
-    const middlewares: Middleware[] = [
-      ...(config.middleware ?? []),
-      ...(retryPolicy ? [createRetryMiddleware(retryPolicy)] : []),
-      createAuthMiddleware(this.authStrategy),
-    ]
-
-    this.transport = new PipelineTransport(baseTransport, middlewares, this.authStrategy)
+      this.authStrategy = createAuthStrategy(resolvedAuth, authTransport)
+      this.transport = new FetchTransport({
+        baseUrl: options.baseUrl,
+        auth: this.authStrategy,
+        retryPolicy: resolveRetryPolicy(options.retries),
+        defaultHeaders: options.headers,
+        timeoutMs: options.timeoutMs,
+        fetch: options.fetch,
+      })
+    }
 
     this.health = new HealthResource(this.transport)
     this.setup = new SetupResource(this.transport)
@@ -153,18 +178,42 @@ export class PasarGuardClient {
     if (this.authStrategy instanceof PasswordAuth) {
       return this.authStrategy.authenticate(force, signal)
     }
-    throw new Error('authorize() is only supported when auth.type is "password"')
+    throw new Error('authorize() is only supported when using password authentication')
   }
 
   getAuthHeaders(signal?: AbortSignal): Promise<Record<string, string>> {
     return this.authStrategy.getAuthHeaders(signal)
   }
 
-  request<T = unknown>(req: HttpRequest): Promise<HttpResponse<T>> {
+  request<T = unknown>(req: HttpRequest): Promise<T> {
     return this.transport.request<T>(req)
   }
-}
 
-export function createPasarGuardClient(config: PasarGuardClientConfig): PasarGuardClient {
-  return new PasarGuardClient(config)
+  requestRaw<T = unknown>(req: HttpRequest): Promise<HttpResponse<T>> {
+    return this.transport.requestRaw<T>(req)
+  }
+
+  get<T = unknown>(path: string, query?: QueryParams, options?: RequestOptions): Promise<T> {
+    return this.transport.request<T>({ ...options, method: 'GET', path, query })
+  }
+
+  post<T = unknown>(
+    path: string,
+    body?: unknown,
+    options?: RequestOptions & { query?: QueryParams; bodyType?: 'json' | 'form' }
+  ): Promise<T> {
+    return this.transport.request<T>({ ...options, method: 'POST', path, body })
+  }
+
+  put<T = unknown>(path: string, body?: unknown, options?: RequestOptions & { query?: QueryParams }): Promise<T> {
+    return this.transport.request<T>({ ...options, method: 'PUT', path, body })
+  }
+
+  patch<T = unknown>(path: string, body?: unknown, options?: RequestOptions & { query?: QueryParams }): Promise<T> {
+    return this.transport.request<T>({ ...options, method: 'PATCH', path, body })
+  }
+
+  delete<T = unknown>(path: string, query?: QueryParams, options?: RequestOptions): Promise<T> {
+    return this.transport.request<T>({ ...options, method: 'DELETE', path, query })
+  }
 }

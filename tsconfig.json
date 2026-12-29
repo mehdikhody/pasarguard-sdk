@@ -20,6 +20,6 @@
     "noFallthroughCasesInSwitch": true,
     "noUncheckedSideEffectImports": true
   },
-  "include": ["src/**/*.ts", "tests/unit/**/*.ts", "tests/fakes/**/*.ts", "*.ts"],
+  "include": ["src/**/*.ts", "tests/unit/**/*.ts", "tests/architecture/**/*.ts", "tests/fakes/**/*.ts", "*.ts"],
   "exclude": ["node_modules", "dist"]
 }
