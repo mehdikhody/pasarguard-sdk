@@ -9,5 +9,3 @@ coverage/
 .DS_Store
 .vscode/
 .eslintcache
-.claude/skills/*
-!.claude/skills/graphify/

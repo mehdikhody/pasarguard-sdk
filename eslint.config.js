@@ -8,7 +8,7 @@ import tseslint from 'typescript-eslint'
 
 export default defineConfig([
   {
-    ignores: ['dist/**', 'node_modules/**', 'src/schema/openapi.d.ts', '.agents/**', '.claude/**'],
+    ignores: ['dist/**', 'node_modules/**', 'src/schema/openapi.d.ts'],
   },
   { files: ['**/*.{js,mjs,cjs,ts}'], plugins: { js }, extends: ['js/recommended'] },
   { files: ['**/*.{js,mjs,cjs,ts}'], languageOptions: { globals: { ...globals.browser, ...globals.node } } },
